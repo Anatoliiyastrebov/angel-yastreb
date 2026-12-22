@@ -481,33 +481,19 @@ export const validateForm = (
   };
   optionalTooLong('whatsapp', 'WhatsApp', 'WhatsApp', 'WhatsApp');
   optionalTooLong('viber', 'Viber', 'Viber', 'Viber');
-  optionalTooLong('instagram', 'Instagram', 'Instagram', 'Instagram');
   optionalTooLong('vk', 'VK', 'VK', 'VK');
 
-  if (contactData.instagram && contactData.instagram.trim() !== '') {
-    const raw = contactData.instagram.trim().replace(/^@/, '');
-    const igRegex = /^[a-zA-Z0-9._]{1,30}$/;
-    if (!igRegex.test(raw) || raw.startsWith('.') || raw.endsWith('.')) {
-      errors['instagram'] =
-        lang === 'ru'
-          ? 'Некорректный Instagram: @username или username, до 30 символов (буквы, цифры, . и _)'
-          : lang === 'de'
-            ? 'Ungültiges Instagram: @username oder username, bis zu 30 Zeichen'
-            : 'Invalid Instagram: @username or username, up to 30 characters (letters, digits, . and _)';
-    }
-  }
-
-  const hasMessenger = ['telegram', 'whatsapp', 'viber', 'instagram', 'vk'].some((key) => {
+  const hasMessenger = ['telegram', 'whatsapp', 'viber', 'vk'].some((key) => {
     const v = (contactData as Record<string, string | undefined>)[key];
     return v && v.trim() !== '';
   });
   if (!hasMessenger) {
     errors['contact_method'] =
       lang === 'ru'
-        ? 'Укажите хотя бы один мессенджер: Telegram, WhatsApp, Viber, Instagram или ВКонтакте.'
+        ? 'Укажите хотя бы один мессенджер: Telegram, WhatsApp, Viber или ВКонтакте.'
         : lang === 'de'
-          ? 'Bitte geben Sie mindestens einen Messenger an: Telegram, WhatsApp, Viber, Instagram oder VKontakte.'
-          : 'Please add at least one messenger: Telegram, WhatsApp, Viber, Instagram, or VK.';
+          ? 'Bitte geben Sie mindestens einen Messenger an: Telegram, WhatsApp, Viber oder VKontakte.'
+          : 'Please add at least one messenger: Telegram, WhatsApp, Viber, or VK.';
   }
 
   // Special validation: if what_else_question is "yes", what_else field is required
@@ -854,10 +840,6 @@ export const generateMarkdown = (
   }
   if (contactData.viber && contactData.viber.trim() !== '') {
     contacts.push(`Viber: <b>${escapeHtml(contactData.viber.trim())}</b>`);
-  }
-  if (contactData.instagram && contactData.instagram.trim() !== '') {
-    const ig = contactData.instagram.trim().replace(/^@/, '');
-    contacts.push(`Instagram: <b>@${escapeHtml(ig)}</b>`);
   }
   if (contactData.vk && contactData.vk.trim() !== '') {
     contacts.push(`VK: <b>${escapeHtml(contactData.vk.trim())}</b>`);

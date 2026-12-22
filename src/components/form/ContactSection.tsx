@@ -51,7 +51,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const dialCodeInputRef = useRef<HTMLInputElement>(null);
 
-  const messengerKeys: MessengerKey[] = ['telegram', 'whatsapp', 'viber', 'instagram', 'vk'];
+  const messengerKeys: MessengerKey[] = ['telegram', 'whatsapp', 'viber', 'vk'];
   const messengerLabels: Record<MessengerKey, string> = {
     telegram: t('telegram'),
     whatsapp: t('whatsapp'),
