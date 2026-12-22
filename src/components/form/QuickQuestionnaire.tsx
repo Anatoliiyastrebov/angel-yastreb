@@ -267,14 +267,17 @@ export const QuickQuestionnaire: React.FC<Props> = ({ schema, data, errors, lang
 
         return (
           <section key={section.id} className="card-wellness !p-5 md:!p-7">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2.5 text-lg font-semibold text-medical-900 md:text-xl">
-                <span className={cn(
-                  'flex h-9 w-9 items-center justify-center rounded-lg',
-                  sectionDone ? 'bg-primary-600 text-white' : 'bg-primary-50 text-primary-600',
-                )}>
-                  {sectionDone ? <Check className="h-5 w-5" strokeWidth={2.5} /> : <Icon className="h-5 w-5" />}
-                </span>
+            <div className="mb-5 grid grid-cols-[auto_1fr_auto] items-center gap-x-2.5 gap-y-2.5 sm:gap-x-3">
+              <span className={cn(
+                'col-start-1 row-start-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+                sectionDone ? 'bg-primary-600 text-white' : 'bg-primary-50 text-primary-600',
+              )}>
+                {sectionDone ? <Check className="h-5 w-5" strokeWidth={2.5} /> : <Icon className="h-5 w-5" />}
+              </span>
+              <h2 className={cn(
+                'min-w-0 text-[17px] font-semibold leading-snug text-medical-900 sm:text-lg md:text-xl',
+                hadNoneOption ? 'col-span-3 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1' : 'col-span-2 col-start-2 row-start-1',
+              )}>
                 {section.title[language]}
               </h2>
               {hadNoneOption && (
@@ -283,7 +286,7 @@ export const QuickQuestionnaire: React.FC<Props> = ({ schema, data, errors, lang
                   disabled={!canClear}
                   title={ui.allFineHint[language]}
                   onClick={() => onBulkChange(patch)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-4 py-1.5 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-100 disabled:cursor-default disabled:opacity-40"
+                  className="col-start-3 row-start-1 inline-flex min-h-[40px] items-center gap-1.5 justify-self-end whitespace-nowrap rounded-full border border-primary-300 bg-primary-50 px-3.5 py-1.5 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-100 disabled:cursor-default disabled:opacity-40 sm:px-4"
                 >
                   <CheckCheck className="h-4 w-4" />
                   {ui.allFine[language]}
