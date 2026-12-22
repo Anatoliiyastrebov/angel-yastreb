@@ -203,6 +203,7 @@ const NumberRow: React.FC<{
   fields: QField[]; data: FormData; errors: FormErrors; language: Language;
   onChange: (id: string, v: string) => void;
 }> = ({ fields, data, errors, language, onChange }) => (
+  <div>
   <div className="grid grid-cols-3 gap-3">
     {fields.map((f) => (
       <div key={f.id} data-question-id={f.id} data-error={errors[f.id] ? 'true' : undefined}>
@@ -226,6 +227,10 @@ const NumberRow: React.FC<{
         {errors[f.id] && <p className="error-message text-xs"><AlertCircle className="h-3.5 w-3.5 shrink-0" />{errors[f.id]}</p>}
       </div>
     ))}
+  </div>
+  {fields.filter((f) => f.hint).map((f) => (
+    <p key={f.id} className="mt-2 text-sm text-medical-500">{f.label[language]}: {f.hint![language]}</p>
+  ))}
   </div>
 );
 

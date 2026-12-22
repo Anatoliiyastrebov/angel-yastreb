@@ -527,11 +527,11 @@ export const childQuestionnaire: QuestionnaireSection[] = [
       {
         id: 'age',
         type: 'number',
-        label: { ru: 'Возраст (от 1 до 12 лет)', en: 'Age (1 to 12 years)', de: 'Alter (1 bis 12 Jahre)' },
+        label: { ru: 'Возраст (до 12 лет)', en: 'Age (up to 12 years)', de: 'Alter (bis 12 Jahre)' },
         icon: 'calendar',
         required: true,
         hasAdditional: false,
-        min: 1,
+        min: 0,
         max: 12,
       },
       {

@@ -13,7 +13,7 @@ export const translations = {
     
     // Categories
     childTitle: 'Детская анкета',
-    childDescription: '1–12 лет',
+    childDescription: 'до 12 лет',
     womanTitle: 'Женская анкета',
     womanDescription: 'Для взрослых женщин',
     manTitle: 'Мужская анкета',
@@ -215,7 +215,7 @@ export const translations = {
     
     // Categories
     childTitle: 'Child Questionnaire',
-    childDescription: '1–12 years',
+    childDescription: 'up to 12 years',
     womanTitle: 'Women\'s Questionnaire',
     womanDescription: 'For adult women',
     manTitle: 'Men\'s Questionnaire',
@@ -417,7 +417,7 @@ export const translations = {
     
     // Categories
     childTitle: 'Kinderfragebogen',
-    childDescription: '1–12 Jahre',
+    childDescription: 'bis 12 Jahre',
     womanTitle: 'Fragebogen für Frauen',
     womanDescription: 'Für erwachsene Frauen',
     manTitle: 'Fragebogen für Männer',
