@@ -322,8 +322,6 @@ export const womanQuick: QSection[] = [
           { value: NO, label: L('Нет', 'No', 'Nein'), none: true },
           { value: 'spider', label: L('Сосудистые звёздочки', 'Spider veins', 'Besenreiser') },
           { value: 'visible', label: L('Выступающие вены', 'Bulging veins', 'Hervortretende Venen') },
-          { value: 'heavy', label: L('Тяжесть в ногах', 'Heavy legs', 'Schwere Beine') },
-          { value: 'swelling', label: L('Отёки', 'Swelling', 'Schwellungen') },
         ],
       },
     ],
