@@ -501,249 +501,6 @@ const lifestyleOptions: QuestionOption[] = [
   { value: 'other', label: { ru: 'Другое', en: 'Other', de: 'Andere' } },
 ];
 
-// Infant questionnaire (type = infant)
-export const infantQuestionnaire: QuestionnaireSection[] = [
-  {
-    id: 'personal',
-    title: { ru: 'Личные данные', en: 'Personal Information', de: 'Persönliche Daten' },
-    icon: 'user',
-    questions: [
-      {
-        id: 'name',
-        type: 'text',
-        label: { ru: 'Имя', en: 'Name', de: 'Vorname' },
-        icon: 'user',
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'last_name',
-        type: 'text',
-        label: { ru: 'Фамилия', en: 'Last Name', de: 'Nachname' },
-        icon: 'user',
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'age_months',
-        type: 'number',
-        label: { ru: 'Возраст (в месяцах)', en: 'Age (in months)', de: 'Alter (in Monaten)' },
-        icon: 'calendar',
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'weight',
-        type: 'number',
-        label: { ru: 'Вес (кг)', en: 'Weight (kg)', de: 'Gewicht (kg)' },
-        icon: 'scale',
-        required: true,
-        hasAdditional: false,
-      },
-    ],
-  },
-  {
-    id: 'health',
-    title: { ru: 'Здоровье', en: 'Health', de: 'Gesundheit' },
-    icon: 'heart',
-    questions: [
-      {
-        id: 'digestion',
-        type: 'checkbox',
-        label: { ru: 'Пищеварение', en: 'Digestion', de: 'Verdauung' },
-        icon: 'heart',
-        options: digestionOptions,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'sweats_at_night',
-        type: 'radio',
-        label: { ru: 'Потеет во сне', en: 'Sweats at night', de: 'Schwitzt nachts' },
-        icon: 'droplets',
-        options: yesNoOptionsSimple,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'bad_breath',
-        type: 'radio',
-        label: { ru: 'Есть ли неприятный запах изо рта', en: 'Is there bad breath', de: 'Gibt es Mundgeruch' },
-        icon: 'wind',
-        options: yesNoOptionsSimple,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'skin_condition',
-        type: 'checkbox',
-        label: { ru: 'Родинки / бородавки / высыпания / экзема', en: 'Moles / warts / rashes / eczema', de: 'Muttermale / Warzen / Ausschläge / Ekzeme' },
-        icon: 'sparkles',
-        options: skinOptions,
-        required: true,
-        hasAdditional: true,
-      },
-      {
-        id: 'allergies',
-        type: 'checkbox',
-        label: { ru: 'Аллергия', en: 'Allergies', de: 'Allergien' },
-        icon: 'flower',
-        options: allergyOptions,
-        required: true,
-        hasAdditional: true,
-      },
-      {
-        id: 'water_per_day',
-        type: 'number',
-        label: { ru: 'Сколько воды в день пьёт ребенок (миллилитров)', en: 'How much water does the child drink per day (milliliters)', de: 'Wie viel Wasser trinkt das Kind pro Tag (Milliliter)' },
-        icon: 'droplet',
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'injuries',
-        type: 'checkbox',
-        label: { ru: 'Травмы / операции / удары по голове / переломы', en: 'Injuries / surgeries / head trauma / fractures', de: 'Verletzungen / Operationen / Kopftrauma / Brüche' },
-        icon: 'activity',
-        options: injuriesOptions,
-        required: true,
-        hasAdditional: true,
-      },
-      {
-        id: 'sleep_quality',
-        type: 'radio',
-        label: { ru: 'Хорошо ли спит', en: 'Does the child sleep well', de: 'Schläft das Kind gut' },
-        icon: 'moon',
-        options: sleepOptionsSimple,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'illness_antibiotics',
-        type: 'checkbox',
-        label: { ru: 'Часто ли болеет / принимал ли антибиотики или лекарства', en: 'Is often ill / has taken antibiotics or medications', de: 'Ist oft krank / hat Antibiotika oder Medikamente genommen' },
-        icon: 'pill',
-        options: illnessAntibioticsOptions,
-        required: true,
-        hasAdditional: true,
-      },
-    ],
-  },
-  {
-    id: 'birth_pregnancy',
-    title: { ru: 'Роды и беременность', en: 'Birth and Pregnancy', de: 'Geburt und Schwangerschaft' },
-    icon: 'baby',
-    questions: [
-      {
-        id: 'birth_type',
-        type: 'radio',
-        label: { ru: 'Как прошли роды', en: 'How was the birth', de: 'Wie war die Geburt' },
-        icon: 'baby',
-        options: birthOptions,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'mother_toxicosis',
-        type: 'radio',
-        label: { ru: 'Был ли у мамы сильный токсикоз при беременности', en: 'Did mother have severe toxicosis during pregnancy', de: 'Hatte die Mutter starke Toxikose während der Schwangerschaft' },
-        icon: 'alert-circle',
-        options: yesNoOptionsSimple,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'mother_allergy',
-        type: 'radio',
-        label: { ru: 'Была ли у мамы аллергия до или во время беременности', en: 'Did mother have allergies before or during pregnancy', de: 'Hatte die Mutter Allergien vor oder während der Schwangerschaft' },
-        icon: 'flower',
-        options: yesNoOptionsSimple,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'mother_constipation',
-        type: 'radio',
-        label: { ru: 'Был ли у мамы запор', en: 'Did mother have constipation', de: 'Hatte die Mutter Verstopfung' },
-        icon: 'alert-triangle',
-        options: yesNoOptionsSimple,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'mother_antibiotics',
-        type: 'radio',
-        label: { ru: 'Пила ли мама антибиотики во время беременности', en: 'Did mother take antibiotics during pregnancy', de: 'Nahm die Mutter Antibiotika während der Schwangerschaft' },
-        icon: 'pill',
-        options: yesNoOptionsSimple,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'mother_anemia',
-        type: 'radio',
-        label: { ru: 'Была ли анемия у мамы', en: 'Did mother have anemia', de: 'Hatte die Mutter Anämie' },
-        icon: 'heart',
-        options: yesNoOptionsSimple,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'pregnancy_problems',
-        type: 'radio',
-        label: { ru: 'Были ли проблемы во время беременности', en: 'Were there problems during pregnancy', de: 'Gab es Probleme während der Schwangerschaft' },
-        icon: 'file-text',
-        options: yesNoOptionsSimple,
-        required: true,
-        hasAdditional: true,
-      },
-      {
-        id: 'main_concern',
-        type: 'textarea',
-        label: { ru: 'Какой самый важный вопрос Вас волнует в первую очередь?', en: 'What is the most important question that concerns you first?', de: 'Welche wichtigste Frage beschäftigt Sie in erster Linie?' },
-        icon: 'help-circle',
-        required: true,
-        hasAdditional: false,
-        placeholder: { ru: 'Опишите ваш главный вопрос', en: 'Describe your main question', de: 'Beschreiben Sie Ihre Hauptfrage' },
-      },
-      {
-        id: 'what_else_question',
-        type: 'radio',
-        label: { ru: 'Есть ли что-то что ещё нужно знать о вашем здоровье?', en: 'Is there anything else we should know about your health?', de: 'Gibt es noch etwas, was wir über Ihre Gesundheit wissen sollten?' },
-        icon: 'info',
-        options: yesNoOptionsSimple,
-        required: true,
-        hasAdditional: false,
-      },
-      {
-        id: 'what_else',
-        type: 'textarea',
-        label: { ru: 'Опишите подробнее', en: 'Please describe', de: 'Bitte beschreiben Sie' },
-        icon: 'info',
-        required: false,
-        hasAdditional: false,
-        placeholder: { ru: 'Дополнительная информация', en: 'Additional information', de: 'Zusätzliche Informationen' },
-      },
-    ],
-  },
-  {
-    id: 'medical_documents',
-    title: { ru: 'Медицинские документы', en: 'Medical Documents', de: 'Medizinische Dokumente' },
-    icon: 'file-text',
-    questions: [
-      {
-        id: 'has_medical_documents',
-        type: 'radio',
-        label: { ru: 'Есть ли у вас анализы крови за последние 2-3 месяца? УЗИ?', en: 'Do you have blood test results from the last 2-3 months? Ultrasound?', de: 'Haben Sie Blutuntersuchungsergebnisse der letzten 2-3 Monate? Ultraschall?' },
-        icon: 'file-text',
-        options: yesNoOptionsSimple,
-        required: true,
-        hasAdditional: false,
-      },
-    ],
-  },
-];
-
 // Child questionnaire (type = child)
 export const childQuestionnaire: QuestionnaireSection[] = [
   {
@@ -1776,12 +1533,15 @@ export const manQuestionnaire: QuestionnaireSection[] = [
   },
 ];
 
-export type QuestionnaireType = 'infant' | 'child' | 'woman' | 'man';
+export type QuestionnaireType = 'child' | 'woman' | 'man';
+
+export const questionnaireTypes: QuestionnaireType[] = ['child', 'woman', 'man'];
+
+export const isQuestionnaireType = (value: string | null): value is QuestionnaireType =>
+  !!value && (questionnaireTypes as string[]).includes(value);
 
 export const getQuestionnaire = (type: QuestionnaireType): QuestionnaireSection[] => {
   switch (type) {
-    case 'infant':
-      return infantQuestionnaire;
     case 'child':
       return childQuestionnaire;
     case 'woman':
@@ -1789,13 +1549,12 @@ export const getQuestionnaire = (type: QuestionnaireType): QuestionnaireSection[
     case 'man':
       return manQuestionnaire;
     default:
-      return infantQuestionnaire;
+      return childQuestionnaire;
   }
 };
 
 export const getQuestionnaireTitle = (type: QuestionnaireType, lang: Language): string => {
   const titles = {
-    infant: { ru: 'Анкета для младенца', en: 'Infant Questionnaire', de: 'Säuglingsfragebogen' },
     child: { ru: 'Детская анкета', en: 'Child Questionnaire', de: 'Kinderfragebogen' },
     woman: { ru: 'Женская анкета', en: 'Women\'s Questionnaire', de: 'Frauenfragebogen' },
     man: { ru: 'Мужская анкета', en: 'Men\'s Questionnaire', de: 'Männerfragebogen' },

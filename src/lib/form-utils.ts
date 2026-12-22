@@ -536,7 +536,6 @@ export const generateMarkdown = (
 ): string => {
   const t = translations[lang];
   const headers = {
-    infant: t.mdInfant,
     child: t.mdChild,
     woman: t.mdWoman,
     man: t.mdMan,

@@ -36,12 +36,7 @@ const Index: React.FC = () => {
             {t('selectCategory')}
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <CategoryCard
-              type="infant"
-              title={t('infantTitle')}
-              description={t('infantDescription')}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <CategoryCard
               type="child"
               title={t('childTitle')}

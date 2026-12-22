@@ -12,8 +12,6 @@ export const translations = {
     selectCategory: 'Выберите категорию анкеты',
     
     // Categories
-    infantTitle: 'Для младенца',
-    infantDescription: 'До 1 года',
     childTitle: 'Детская анкета',
     childDescription: '1–12 лет',
     womanTitle: 'Женская анкета',
@@ -199,7 +197,6 @@ export const translations = {
     submitError: 'Ошибка при отправке. Попробуйте позже.',
     
     // Markdown headers
-    mdInfant: '👶 Анкета для младенца',
     mdChild: '🧒 Детская анкета',
     mdWoman: '🌸 Женская анкета',
     mdMan: '👨 Мужская анкета',
@@ -217,8 +214,6 @@ export const translations = {
     selectCategory: 'Select questionnaire category',
     
     // Categories
-    infantTitle: 'For Infant',
-    infantDescription: 'Under 1 year',
     childTitle: 'Child Questionnaire',
     childDescription: '1–12 years',
     womanTitle: 'Women\'s Questionnaire',
@@ -404,7 +399,6 @@ export const translations = {
     submitError: 'Error submitting. Please try again later.',
     
     // Markdown headers
-    mdInfant: '👶 Infant Questionnaire',
     mdChild: '🧒 Child Questionnaire',
     mdWoman: '🌸 Women\'s Questionnaire',
     mdMan: '👨 Men\'s Questionnaire',
@@ -422,8 +416,6 @@ export const translations = {
     selectCategory: 'Fragebogen-Kategorie wählen',
     
     // Categories
-    infantTitle: 'Für Säuglinge',
-    infantDescription: 'Unter 1 Jahr',
     childTitle: 'Kinderfragebogen',
     childDescription: '1–12 Jahre',
     womanTitle: 'Fragebogen für Frauen',
@@ -609,7 +601,6 @@ export const translations = {
     submitError: 'Fehler beim Senden. Bitte versuchen Sie es später erneut.',
     
     // Markdown headers
-    mdInfant: '👶 Säuglingsfragebogen',
     mdChild: '🧒 Kinderfragebogen',
     mdWoman: '🌸 Frauenfragebogen',
     mdMan: '👨 Männerfragebogen',

@@ -12,6 +12,7 @@ import {
   getQuestionnaire,
   getQuestionnaireTitle,
   QuestionnaireType,
+  isQuestionnaireType,
 } from '@/lib/questionnaire-data';
 import {
   FormData,
@@ -46,7 +47,13 @@ const Anketa: React.FC = () => {
   const navigate = useNavigate();
   const { language, t } = useLanguage();
 
-  const type = (searchParams.get('type') as QuestionnaireType) || 'infant';
+  const rawType = searchParams.get('type');
+  const type: QuestionnaireType = isQuestionnaireType(rawType) ? rawType : 'child';
+
+  // Unknown or removed questionnaire types (e.g. old infant links) go back to the start page
+  useEffect(() => {
+    if (!isQuestionnaireType(rawType)) navigate(`/?lang=${language}`, { replace: true });
+  }, [rawType, language, navigate]);
   const sections = useMemo(() => getQuestionnaire(type), [type]);
   const title = getQuestionnaireTitle(type, language);
   const quickSchema = useMemo(() => getQuickSchema(type), [type]);
