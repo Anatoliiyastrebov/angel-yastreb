@@ -73,7 +73,6 @@ const Anketa: React.FC = () => {
     phoneCountryCode: 'DE',
     whatsapp: '',
     viber: '',
-    instagram: '',
     vk: '',
   });
   const [dsgvoAccepted, setDsgvoAccepted] = useState(false);
@@ -404,7 +403,6 @@ const Anketa: React.FC = () => {
       phoneCountryCode: 'DE',
       whatsapp: '',
       viber: '',
-      instagram: '',
       vk: '',
     });
     setDsgvoAccepted(false);
@@ -696,7 +694,6 @@ const Anketa: React.FC = () => {
               telegram: errors['telegram'],
               whatsapp: errors['whatsapp'],
               viber: errors['viber'],
-              instagram: errors['instagram'],
               vk: errors['vk'],
               contact_method: errors['contact_method'],
             }}
@@ -712,13 +709,12 @@ const Anketa: React.FC = () => {
                   if (key === 'telegram') delete next.telegram;
                   if (key === 'whatsapp') delete next.whatsapp;
                   if (key === 'viber') delete next.viber;
-                  if (key === 'instagram') delete next.instagram;
                   if (key === 'vk') delete next.vk;
                   if (
                     key === 'telegram' ||
                     key === 'whatsapp' ||
                     key === 'viber' ||
-                    key === 'instagram' ||
+                    key === 'preferredMessenger' ||
                     key === 'vk'
                   ) {
                     delete next.contact_method;

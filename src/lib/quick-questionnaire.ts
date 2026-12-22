@@ -64,20 +64,29 @@ const treatment: QOption[] = [
   { value: 'now', label: L('Лечусь сейчас', 'Currently treated', 'Derzeit in Behandlung') },
 ];
 
-const waterAdult: QOption[] = [
-  { value: 'lt0_5', label: L('Меньше 0,5 л', 'Under 0.5 L', 'Unter 0,5 L') },
-  { value: '0_5_1', label: L('0,5–1 л', '0.5–1 L', '0,5–1 L') },
-  { value: '1_1_5', label: L('1–1,5 л', '1–1.5 L', '1–1,5 L') },
-  { value: '1_5_2', label: L('1,5–2 л', '1.5–2 L', '1,5–2 L') },
-  { value: 'gt2', label: L('Больше 2 л', 'Over 2 L', 'Über 2 L') },
-];
-
-const waterChild: QOption[] = [
-  { value: 'lt0_5', label: L('Меньше 0,5 л', 'Under 0.5 L', 'Unter 0,5 L') },
-  { value: '0_5_1', label: L('0,5–1 л', '0.5–1 L', '0,5–1 L') },
-  { value: '1_1_5', label: L('1–1,5 л', '1–1.5 L', '1–1,5 L') },
-  { value: 'gt1_5', label: L('Больше 1,5 л', 'Over 1.5 L', 'Über 1,5 L') },
-];
+// Water: "less than 0.5 L", then every 0.5 L, then "more than …" (asks for the exact amount)
+const liters = (n: number) => {
+  const ru = String(n).replace('.', ',');
+  return { value: `l${String(n).replace('.', '_')}`, label: L(`${ru} л`, `${n} L`, `${ru} L`) };
+};
+const waterScale = (max: number): QOption[] => {
+  const steps: QOption[] = [];
+  for (let n = 0.5; n <= max; n += 0.5) steps.push(liters(n));
+  const maxRu = String(max).replace('.', ',');
+  return [
+    { value: 'lt0_5', label: L('Меньше 0,5 л', 'Less than 0.5 L', 'Weniger als 0,5 L') },
+    ...steps,
+    { value: 'more', label: L(`Больше ${maxRu} л`, `More than ${max} L`, `Mehr als ${maxRu} L`) },
+  ];
+};
+const waterAdult = waterScale(4);
+const waterChild = waterScale(1.5);
+const waterExact: QField = {
+  id: 'water_exact', kind: 'text', required: true,
+  label: L('Сколько именно?', 'How much exactly?', 'Wie viel genau?'),
+  placeholder: L('например, 5 л', 'e.g. 5 L', 'z. B. 5 L'),
+  showIf: { id: 'water', in: ['more'] },
+};
 
 const headacheFreq: QOption[] = [
   { value: NO, label: L('Нет', 'No', 'Nein'), none: true },
@@ -186,6 +195,7 @@ export const womanQuick: QSection[] = [
       num('weight', L('Вес', 'Weight', 'Gewicht'), L('кг', 'kg', 'kg'), 30, 250),
       num('height', L('Рост', 'Height', 'Größe'), L('см', 'cm', 'cm'), 120, 220),
       { id: 'water', kind: 'single', label: L('Сколько чистой воды в день выпиваете?', 'How much plain water do you drink a day?', 'Wie viel reines Wasser trinken Sie täglich?'), options: waterAdult },
+      waterExact,
     ],
   },
   {
@@ -512,6 +522,7 @@ export const childQuick: QSection[] = [
       num('height', L('Рост', 'Height', 'Größe'), L('см', 'cm', 'cm'), 50, 200),
       num('weight', L('Вес', 'Weight', 'Gewicht'), L('кг', 'kg', 'kg'), 5, 150),
       { id: 'water', kind: 'single', label: L('Сколько чистой воды в день выпивает?', 'How much plain water does the child drink a day?', 'Wie viel reines Wasser trinkt das Kind täglich?'), options: waterChild },
+      waterExact,
     ],
   },
   {
@@ -544,7 +555,7 @@ export const childQuick: QSection[] = [
   },
   {
     id: 'colds',
-    title: L('Частые простудные (как часто за год)', 'Frequent colds (how often a year)', 'Häufige Erkältungen (wie oft im Jahr)'),
+    title: L('Частые простудные заболевания (как часто за год)', 'Frequent colds and infections (how often a year)', 'Häufige Erkältungskrankheiten (wie oft im Jahr)'),
     icon: 'thermometer',
     fields: [
       { id: 'otitis', kind: 'single', label: L('Отит', 'Otitis (ear infection)', 'Mittelohrentzündung'), options: coldFreqChild },

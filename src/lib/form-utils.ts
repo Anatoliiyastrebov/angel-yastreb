@@ -21,7 +21,30 @@ export interface ContactData {
   viber?: string;
   instagram?: string;
   vk?: string;
+  /** Messenger the person chose to be contacted in; only this one is validated and sent. */
+  preferredMessenger?: MessengerKey;
+  /** Convenient time to be contacted: morning / day / evening (optional). */
+  contactTime?: string[];
 }
+
+export type MessengerKey = 'telegram' | 'whatsapp' | 'viber' | 'vk';
+export const messengerKeys: MessengerKey[] = ['whatsapp', 'telegram', 'viber', 'vk'];
+export const messengerNames: Record<MessengerKey, string> = {
+  whatsapp: 'WhatsApp', telegram: 'Telegram', viber: 'Viber', vk: 'VK',
+};
+export const contactTimeOptions = [
+  { value: 'morning', label: { ru: 'Утро', en: 'Morning', de: 'Morgens' } },
+  { value: 'day', label: { ru: 'День', en: 'Afternoon', de: 'Mittags' } },
+  { value: 'evening', label: { ru: 'Вечер', en: 'Evening', de: 'Abends' } },
+] as const;
+
+/** Contact data with the values of not-chosen messengers dropped (they may linger after switching). */
+export const effectiveContact = (c: ContactData): ContactData => {
+  if (!c.preferredMessenger) return c;
+  const out: ContactData = { ...c };
+  for (const k of messengerKeys) if (k !== c.preferredMessenger) out[k] = '';
+  return out;
+};
 
 export interface SubmittedQuestionnaire {
   id: string;
@@ -123,6 +146,7 @@ export const validateForm = (
   additionalData?: FormAdditionalData
 ): FormErrors => {
   const errors: FormErrors = {};
+  contactData = effectiveContact(contactData);
   const t = translations[lang];
 
   sections.forEach((section) => {
@@ -481,33 +505,27 @@ export const validateForm = (
   };
   optionalTooLong('whatsapp', 'WhatsApp', 'WhatsApp', 'WhatsApp');
   optionalTooLong('viber', 'Viber', 'Viber', 'Viber');
-  optionalTooLong('instagram', 'Instagram', 'Instagram', 'Instagram');
   optionalTooLong('vk', 'VK', 'VK', 'VK');
 
-  if (contactData.instagram && contactData.instagram.trim() !== '') {
-    const raw = contactData.instagram.trim().replace(/^@/, '');
-    const igRegex = /^[a-zA-Z0-9._]{1,30}$/;
-    if (!igRegex.test(raw) || raw.startsWith('.') || raw.endsWith('.')) {
-      errors['instagram'] =
-        lang === 'ru'
-          ? 'Некорректный Instagram: @username или username, до 30 символов (буквы, цифры, . и _)'
-          : lang === 'de'
-            ? 'Ungültiges Instagram: @username oder username, bis zu 30 Zeichen'
-            : 'Invalid Instagram: @username or username, up to 30 characters (letters, digits, . and _)';
-    }
-  }
-
-  const hasMessenger = ['telegram', 'whatsapp', 'viber', 'instagram', 'vk'].some((key) => {
-    const v = (contactData as Record<string, string | undefined>)[key];
+  const preferred = contactData.preferredMessenger;
+  const hasMessengerValue = messengerKeys.some((key) => {
+    const v = contactData[key];
     return v && v.trim() !== '';
   });
-  if (!hasMessenger) {
+  if (!preferred && !hasMessengerValue) {
     errors['contact_method'] =
       lang === 'ru'
-        ? 'Укажите хотя бы один мессенджер: Telegram, WhatsApp, Viber, Instagram или ВКонтакте.'
+        ? 'Выберите мессенджер, в котором вам удобно общаться: WhatsApp, Telegram, Viber или ВКонтакте.'
         : lang === 'de'
-          ? 'Bitte geben Sie mindestens einen Messenger an: Telegram, WhatsApp, Viber, Instagram oder VKontakte.'
-          : 'Please add at least one messenger: Telegram, WhatsApp, Viber, Instagram, or VK.';
+          ? 'Bitte wählen Sie einen Messenger: WhatsApp, Telegram, Viber oder VKontakte.'
+          : 'Please choose a messenger: WhatsApp, Telegram, Viber, or VK.';
+  } else if (preferred === 'vk' && !(contactData.vk && contactData.vk.trim())) {
+    errors['vk'] =
+      lang === 'ru'
+        ? 'Для ВКонтакте укажите ссылку на профиль или id'
+        : lang === 'de'
+          ? 'Bitte geben Sie für VKontakte den Profillink oder die ID an'
+          : 'For VK, please enter your profile link or id';
   }
 
   // Special validation: if what_else_question is "yes", what_else field is required
@@ -831,6 +849,7 @@ export const generateMarkdown = (
 
   // Contact section (compact)
   md += `\n<b>${escapeHtml(t.mdContacts)}</b>\n`;
+  contactData = effectiveContact(contactData);
   
   const contacts: string[] = [];
   if (contactData.phone && contactData.phone.trim() !== '') {
@@ -855,15 +874,26 @@ export const generateMarkdown = (
   if (contactData.viber && contactData.viber.trim() !== '') {
     contacts.push(`Viber: <b>${escapeHtml(contactData.viber.trim())}</b>`);
   }
-  if (contactData.instagram && contactData.instagram.trim() !== '') {
-    const ig = contactData.instagram.trim().replace(/^@/, '');
-    contacts.push(`Instagram: <b>@${escapeHtml(ig)}</b>`);
-  }
   if (contactData.vk && contactData.vk.trim() !== '') {
     contacts.push(`VK: <b>${escapeHtml(contactData.vk.trim())}</b>`);
   }
   if (contactData.email && contactData.email.trim() !== '') {
     contacts.push(`Email: <b>${escapeHtml(contactData.email.trim())}</b>`);
+  }
+  const preferred = contactData.preferredMessenger;
+  if (preferred) {
+    const value = (contactData[preferred] || '').trim();
+    const prefLabel = lang === 'ru' ? 'Удобный мессенджер' : lang === 'de' ? 'Bevorzugter Messenger' : 'Preferred messenger';
+    const samePhone = lang === 'ru' ? 'на номер телефона' : lang === 'de' ? 'über die Telefonnummer' : 'via the phone number';
+    contacts.push(`${prefLabel}: <b>${messengerNames[preferred]}</b>${value ? '' : ` (${samePhone})`}`);
+  }
+  if (contactData.contactTime && contactData.contactTime.length > 0) {
+    const timeLabel = lang === 'ru' ? 'Удобное время' : lang === 'de' ? 'Bevorzugte Zeit' : 'Preferred time';
+    const times = contactTimeOptions
+      .filter((o) => contactData.contactTime!.includes(o.value))
+      .map((o) => o.label[lang])
+      .join(', ');
+    contacts.push(`${timeLabel}: <b>${escapeHtml(times)}</b>`);
   }
   
   if (contacts.length > 0) {
