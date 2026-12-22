@@ -441,6 +441,64 @@ export const womanQuick: QSection[] = [
   },
 ];
 
+// ---------- MAN ----------
+// Built from the woman questionnaire: same questions where they coincide,
+// no gynecology and hair, plus prostatitis / pyelonephritis, masculine wording.
+
+const treatmentMan: QOption[] = [
+  { value: 'none', label: L('Не лечился', 'Not treated', 'Nicht behandelt') },
+  { value: 'past', label: L('Лечился раньше', 'Treated in the past', 'Früher behandelt') },
+  { value: 'now', label: L('Лечусь сейчас', 'Currently treated', 'Derzeit in Behandlung') },
+];
+
+const W = (id: string) => womanQuick.find((s) => s.id === id)!;
+const withTreatmentMan = (fields: QField[]) =>
+  fields.map((f) => (f.options === treatment ? { ...f, options: treatmentMan } : f));
+const withNote = (fields: QField[], id: string, label: L) =>
+  fields.map((f) => (f.id === id ? { ...f, label } : f));
+
+export const manQuick: QSection[] = [
+  W('about'),
+  W('head_pressure'),
+  {
+    ...W('nerves'),
+    fields: withNote(withTreatmentMan(W('nerves').fields.map((f) =>
+      f.id === 'nervousness' ? { ...f, options: yesNo } : f,
+    )), 'depression_note', L('Чем лечились?', 'What treatment?', 'Welche Behandlung?')),
+  },
+  { ...W('thyroid'), fields: withTreatmentMan(W('thyroid').fields) },
+  W('digestion'),
+  W('veins'),
+  {
+    id: 'urology',
+    title: L('Простата и почки', 'Prostate and kidneys', 'Prostata und Nieren'),
+    icon: 'shield',
+    fields: [
+      cond('prostatitis', L('Простатит', 'Prostatitis', 'Prostatitis')),
+      { id: 'prostatitis_since', kind: 'single', label: L('Как давно?', 'Since when?', 'Seit wann?'), options: since, showIf: ifYes('prostatitis') },
+      { id: 'prostatitis_treatment', kind: 'single', label: L('Лечение', 'Treatment', 'Behandlung'), options: treatmentMan, showIf: ifYes('prostatitis') },
+      note('prostatitis_note', 'prostatitis', L('Чем лечились?', 'What treatment?', 'Welche Behandlung?')),
+      cond('pyelonephritis', L('Пиелонефрит', 'Pyelonephritis', 'Nierenbeckenentzündung')),
+      { id: 'pyelonephritis_since', kind: 'single', label: L('Как давно?', 'Since when?', 'Seit wann?'), options: since, showIf: ifYes('pyelonephritis') },
+      { id: 'pyelonephritis_treatment', kind: 'single', label: L('Лечение', 'Treatment', 'Behandlung'), options: treatmentMan, showIf: ifYes('pyelonephritis') },
+      note('pyelonephritis_note', 'pyelonephritis', L('Чем лечились?', 'What treatment?', 'Welche Behandlung?')),
+    ],
+  },
+  {
+    ...W('colds'),
+    title: L('Простудные заболевания (как часто за год)', 'Colds and infections (how often a year)', 'Erkältungskrankheiten (wie oft im Jahr)'),
+    fields: W('colds').fields.filter((f) => !f.showIf),
+  },
+  W('joints_spine'),
+  W('allergy_stones'),
+  {
+    ...W('wellbeing'),
+    title: L('Сон и энергия', 'Sleep and energy', 'Schlaf und Energie'),
+    fields: W('wellbeing').fields.filter((f) => f.id !== 'hair'),
+  },
+  W('main'),
+];
+
 // ---------- CHILD ----------
 
 export const childQuick: QSection[] = [
@@ -523,6 +581,7 @@ export const childQuick: QSection[] = [
 export const getQuickSchema = (type: string): QSection[] | null => {
   if (type === 'woman') return womanQuick;
   if (type === 'child') return childQuick;
+  if (type === 'man') return manQuick;
   return null;
 };
 
