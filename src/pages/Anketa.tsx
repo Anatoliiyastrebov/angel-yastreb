@@ -6,11 +6,13 @@ import { ContactSection } from '@/components/form/ContactSection';
 import { DSGVOCheckbox } from '@/components/form/DSGVOCheckbox';
 import { MarkdownPreview } from '@/components/form/MarkdownPreview';
 import { SectionCard } from '@/components/form/SectionCard';
+import { QuickQuestionnaire } from '@/components/form/QuickQuestionnaire';
 import { useLanguage } from '@/contexts/LanguageContext';
 import {
   getQuestionnaire,
   getQuestionnaireTitle,
   QuestionnaireType,
+  isQuestionnaireType,
 } from '@/lib/questionnaire-data';
 import {
   FormData,
@@ -26,6 +28,12 @@ import {
   generateQuestionnaireId,
 } from '@/lib/form-utils';
 import {
+  getQuickSchema,
+  pruneHidden,
+  validateQuick,
+  generateQuickBody,
+} from '@/lib/quick-questionnaire';
+import {
   saveQuestionnaire,
   getQuestionnaires,
   getSessionToken,
@@ -39,9 +47,16 @@ const Anketa: React.FC = () => {
   const navigate = useNavigate();
   const { language, t } = useLanguage();
 
-  const type = (searchParams.get('type') as QuestionnaireType) || 'infant';
+  const rawType = searchParams.get('type');
+  const type: QuestionnaireType = isQuestionnaireType(rawType) ? rawType : 'child';
+
+  // Unknown or removed questionnaire types (e.g. old infant links) go back to the start page
+  useEffect(() => {
+    if (!isQuestionnaireType(rawType)) navigate(`/?lang=${language}`, { replace: true });
+  }, [rawType, language, navigate]);
   const sections = useMemo(() => getQuestionnaire(type), [type]);
   const title = getQuestionnaireTitle(type, language);
+  const quickSchema = useMemo(() => getQuickSchema(type), [type]);
 
   // Check if environment variables are configured
   const isEnvConfigured = useMemo(() => {
@@ -345,6 +360,28 @@ const Anketa: React.FC = () => {
     }
   }, [errors, clearAdditionalField]);
 
+  const clearErrors = useCallback((ids: string[]) => {
+    setErrors((prev) => {
+      if (!ids.some((id) => prev[id])) return prev;
+      const next = { ...prev };
+      ids.forEach((id) => delete next[id]);
+      return next;
+    });
+  }, []);
+
+  // Quick questionnaires: hidden follow-up answers are dropped as soon as they become irrelevant
+  const handleQuickChange = useCallback((id: string, value: string | string[]) => {
+    if (!quickSchema) return;
+    setFormData((prev) => pruneHidden(quickSchema, { ...prev, [id]: value }));
+    clearErrors([id]);
+  }, [quickSchema, clearErrors]);
+
+  const handleQuickBulkChange = useCallback((patch: FormData) => {
+    if (!quickSchema) return;
+    setFormData((prev) => pruneHidden(quickSchema, { ...prev, ...patch }));
+    clearErrors(Object.keys(patch));
+  }, [quickSchema, clearErrors]);
+
   const handleAdditionalChange = useCallback((questionId: string, value: string) => {
     setAdditionalData((prev) => ({ ...prev, [`${questionId}_additional`]: value }));
     // Clear error when user starts typing in additional field
@@ -378,7 +415,15 @@ const Anketa: React.FC = () => {
   }, [type, language]);
 
   const markdown = useMemo(() => {
-    let md = generateMarkdown(type, sections, formData, additionalData, contactData, language);
+    let md: string;
+    if (quickSchema) {
+      // Header + quick body + contacts (generateMarkdown with no sections yields header and contacts only)
+      const base = generateMarkdown(type, [], formData, additionalData, contactData, language);
+      const headerEnd = base.indexOf('\n') + 1;
+      md = base.slice(0, headerEnd) + generateQuickBody(quickSchema, formData, language) + base.slice(headerEnd);
+    } else {
+      md = generateMarkdown(type, sections, formData, additionalData, contactData, language);
+    }
     
     // Helper function to escape HTML special characters
     const escapeHtml = (text: string): string => {
@@ -413,7 +458,7 @@ const Anketa: React.FC = () => {
     }
     
     return md;
-  }, [type, sections, formData, additionalData, contactData, language, medicalDocumentFiles]);
+  }, [type, sections, quickSchema, formData, additionalData, contactData, language, medicalDocumentFiles]);
 
   const scrollToTopMostError = useCallback((validationErrors: FormErrors) => {
     const firstErrorKey = Object.keys(validationErrors)[0];
@@ -457,7 +502,9 @@ const Anketa: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const validationErrors = validateForm(sections, formData, contactData, language, additionalData);
+    const validationErrors = quickSchema
+      ? { ...validateQuick(quickSchema, formData, language), ...validateForm([], formData, contactData, language, additionalData) }
+      : validateForm(sections, formData, contactData, language, additionalData);
     if (!dsgvoAccepted) {
       validationErrors['dsgvo'] = language === 'ru'
         ? 'Подтвердите согласие на обработку персональных данных'
@@ -617,8 +664,16 @@ const Anketa: React.FC = () => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Render all sections */}
-          {sections.map((section) => (
+          {quickSchema ? (
+            <QuickQuestionnaire
+              schema={quickSchema}
+              data={formData}
+              errors={errors}
+              language={language}
+              onChange={handleQuickChange}
+              onBulkChange={handleQuickBulkChange}
+            />
+          ) : sections.map((section) => (
             <SectionCard
               key={section.id}
               section={section}
