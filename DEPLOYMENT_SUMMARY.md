@@ -39,8 +39,8 @@
    - `SUPABASE_URL` - ваш Project URL из Supabase
    - `SUPABASE_SERVICE_ROLE_KEY` - ваш service_role key
    - `ENCRYPTION_KEY` - сгенерируйте: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-   - `VITE_TELEGRAM_BOT_TOKEN` - токен вашего Telegram бота
-   - `VITE_TELEGRAM_CHAT_ID` - ID чата для отправки анкет
+   - `TELEGRAM_BOT_TOKEN` - токен вашего Telegram бота
+   - `TELEGRAM_CHAT_ID` - ID чата для отправки анкет
 
 3. Пересоберите проект после добавления переменных
 

@@ -56,7 +56,7 @@ npm install @supabase/supabase-js
 
 ```typescript
 // После сохранения OTP в базу данных
-const BOT_TOKEN = process.env.VITE_TELEGRAM_BOT_TOKEN;
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const chatId = telegram; // или получите chat_id по username
 
 if (BOT_TOKEN && contactType === 'telegram') {
