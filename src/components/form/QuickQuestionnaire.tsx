@@ -88,6 +88,49 @@ const FieldView: React.FC<{
     </div>
   );
 
+  if (field.kind === 'single' && field.compact) {
+    const opts = field.options!;
+    return (
+      <div data-question-id={field.id} data-error={error ? 'true' : undefined} className={cn('animate-fade-in', !field.hint && '!mt-3')}>
+        {field.hint && <p className="mb-1.5 text-sm text-medical-500">{field.hint[lang]}</p>}
+        <div className="flex items-center gap-2">
+          <span className="w-[4.75rem] shrink-0 text-[15px] font-medium leading-tight text-medical-900 sm:w-28 sm:text-base">
+            {field.label[lang]}
+          </span>
+          <div
+            role="radiogroup"
+            aria-label={field.label[lang]}
+            className={cn('grid flex-1 gap-1 rounded-xl p-1', error ? 'bg-destructive/10 ring-1 ring-destructive/40' : 'bg-medical-100')}
+            style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0, 1fr))` }}
+          >
+            {opts.map((o) => {
+              const on = value === o.value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  aria-label={o.label[lang]}
+                  title={o.label[lang]}
+                  onClick={() => onChange(o.value)}
+                  className={cn(
+                    'min-h-[40px] rounded-lg px-0.5 text-[13px] font-semibold transition-colors sm:text-sm',
+                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+                    on ? 'bg-primary-600 text-white shadow-sm' : 'text-medical-700 hover:bg-white',
+                  )}
+                >
+                  {(o.short ?? o.label)[lang]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        {error && <p className="error-message"><AlertCircle className="h-4 w-4" />{error}</p>}
+      </div>
+    );
+  }
+
   let control: React.ReactNode = null;
   if (field.kind === 'single') {
     control = (

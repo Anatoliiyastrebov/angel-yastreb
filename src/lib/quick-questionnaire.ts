@@ -14,6 +14,8 @@ export interface QOption {
   label: L;
   /** Means "no complaints": selecting it clears other choices in a multi field; used by "All fine" button. */
   none?: boolean;
+  /** Short label for compact one-line rows. */
+  short?: L;
 }
 
 export type QKind = 'number' | 'single' | 'multi' | 'text' | 'textarea';
@@ -22,6 +24,8 @@ export interface QField {
   id: string;
   kind: QKind;
   label: L;
+  /** Single choice shown as one compact row: label on the left, short options on the right. */
+  compact?: boolean;
   hint?: L;
   options?: QOption[];
   unit?: L;
@@ -98,18 +102,37 @@ const headacheFreq: QOption[] = [
 
 const coldFreqAdult: QOption[] = [
   { value: NO, label: L('Нет', 'No', 'Nein'), none: true },
-  { value: '1_2', label: L('1–2 раза в год', '1–2 times a year', '1–2 Mal im Jahr') },
-  { value: '3plus', label: L('3+ раз в год', '3+ times a year', '3+ Mal im Jahr') },
-  { value: 'chronic', label: L('Хронический', 'Chronic', 'Chronisch') },
+  { value: '1_2', label: L('1–2 раза в год', '1–2 times a year', '1–2 Mal im Jahr'), short: L('1–2', '1–2', '1–2') },
+  { value: '3plus', label: L('3+ раз в год', '3+ times a year', '3+ Mal im Jahr'), short: L('3+', '3+', '3+') },
+  { value: 'chronic', label: L('Хронический', 'Chronic', 'Chronisch'), short: L('Хрон.', 'Chron.', 'Chron.') },
 ];
 
 const coldFreqChild: QOption[] = [
   { value: NO, label: L('Нет', 'No', 'Nein'), none: true },
-  { value: '1_2', label: L('1–2 раза в год', '1–2 times a year', '1–2 Mal im Jahr') },
-  { value: '3_5', label: L('3–5 раз в год', '3–5 times a year', '3–5 Mal im Jahr') },
-  { value: '6plus', label: L('6+ раз в год', '6+ times a year', '6+ Mal im Jahr') },
-  { value: 'chronic', label: L('Хронический', 'Chronic', 'Chronisch') },
+  { value: '1_2', label: L('1–2 раза в год', '1–2 times a year', '1–2 Mal im Jahr'), short: L('1–2', '1–2', '1–2') },
+  { value: '3_5', label: L('3–5 раз в год', '3–5 times a year', '3–5 Mal im Jahr'), short: L('3–5', '3–5', '3–5') },
+  { value: '6plus', label: L('6+ раз в год', '6+ times a year', '6+ Mal im Jahr'), short: L('6+', '6+', '6+') },
+  { value: 'chronic', label: L('Хронический', 'Chronic', 'Chronisch'), short: L('Хрон.', 'Chron.', 'Chron.') },
 ];
+
+const commonColdAdult: QOption[] = [
+  { value: NO, label: L('Почти не болею', 'Hardly ever', 'Fast nie'), none: true, short: L('Редко', 'Rarely', 'Selten') },
+  { value: '1_2', label: L('1–2 раза в год', '1–2 times a year', '1–2 Mal im Jahr'), short: L('1–2', '1–2', '1–2') },
+  { value: '3_4', label: L('3–4 раза в год', '3–4 times a year', '3–4 Mal im Jahr'), short: L('3–4', '3–4', '3–4') },
+  { value: '5plus', label: L('5+ раз в год', '5+ times a year', '5+ Mal im Jahr'), short: L('5+', '5+', '5+') },
+];
+
+const commonColdChild: QOption[] = [
+  { value: NO, label: L('Почти не болеет', 'Hardly ever', 'Fast nie'), none: true, short: L('Редко', 'Rarely', 'Selten') },
+  { value: '1_3', label: L('1–3 раза в год', '1–3 times a year', '1–3 Mal im Jahr'), short: L('1–3', '1–3', '1–3') },
+  { value: '4_6', label: L('4–6 раз в год', '4–6 times a year', '4–6 Mal im Jahr'), short: L('4–6', '4–6', '4–6') },
+  { value: '7plus', label: L('7+ раз в год', '7+ times a year', '7+ Mal im Jahr'), short: L('7+', '7+', '7+') },
+];
+
+const commonCold = (options: QOption[]): QField => ({
+  id: 'common_cold', kind: 'single', compact: true, label: L('Простуды', 'Colds', 'Erkältungen'), options,
+  hint: L('Сколько раз в год', 'How many times a year', 'Wie oft im Jahr'),
+});
 
 const stomach: QOption[] = [
   { value: NO, label: L('Нет проблем', 'No problems', 'Keine Beschwerden'), none: true },
@@ -204,6 +227,14 @@ export const womanQuick: QSection[] = [
     icon: 'brain',
     fields: [
       { id: 'headaches', kind: 'single', label: L('Головные боли', 'Headaches', 'Kopfschmerzen'), options: headacheFreq },
+      {
+        id: 'bp', kind: 'single', label: L('Давление', 'Blood pressure', 'Blutdruck'),
+        options: [
+          { value: NO, label: L('Нормальное', 'Normal', 'Normal'), none: true },
+          { value: 'high', label: L('Высокое', 'High', 'Hoch') },
+          { value: 'low', label: L('Низкое', 'Low', 'Niedrig') },
+        ],
+      },
       { id: 'bp_normal', kind: 'text', label: L('Какое давление для вас нормальное?', 'What blood pressure is normal for you?', 'Welcher Blutdruck ist für Sie normal?'), placeholder: L('например, 120/80', 'e.g. 120/80', 'z. B. 120/80') },
       { id: 'bp_problem', kind: 'text', label: L('Какое давление для вас проблемное?', 'What blood pressure is a problem for you?', 'Welcher Blutdruck ist für Sie problematisch?'), placeholder: L('например, 150/100 или 90/60', 'e.g. 150/100 or 90/60', 'z. B. 150/100 oder 90/60') },
       {
@@ -338,17 +369,18 @@ export const womanQuick: QSection[] = [
   },
   {
     id: 'colds',
-    title: L('Простудные заболевания', 'Colds and infections', 'Erkältungskrankheiten'),
+    title: L('Простудные, частые, хронические заболевания', 'Colds, frequent and chronic infections', 'Erkältungen, häufige und chronische Infekte'),
     icon: 'thermometer',
     fields: [
-      { id: 'otitis', kind: 'single', label: L('Отит', 'Otitis (ear infection)', 'Mittelohrentzündung'), options: coldFreqAdult },
-      { id: 'otitis_since', kind: 'single', label: L('Как давно?', 'Since when?', 'Seit wann?'), options: since, showIf: ifNotNo('otitis') },
-      { id: 'sinusitis', kind: 'single', label: L('Гайморит', 'Sinusitis', 'Nebenhöhlenentzündung'), options: coldFreqAdult },
-      { id: 'sinusitis_since', kind: 'single', label: L('Как давно?', 'Since when?', 'Seit wann?'), options: since, showIf: ifNotNo('sinusitis') },
-      { id: 'bronchitis', kind: 'single', label: L('Бронхит', 'Bronchitis', 'Bronchitis'), options: coldFreqAdult },
-      { id: 'bronchitis_since', kind: 'single', label: L('Как давно?', 'Since when?', 'Seit wann?'), options: since, showIf: ifNotNo('bronchitis') },
-      { id: 'tonsillitis', kind: 'single', label: L('Ангина', 'Tonsillitis', 'Angina'), options: coldFreqAdult },
-      { id: 'tonsillitis_since', kind: 'single', label: L('Как давно?', 'Since when?', 'Seit wann?'), options: since, showIf: ifNotNo('tonsillitis') },
+      commonCold(commonColdAdult),
+      { id: 'otitis', kind: 'single', compact: true, label: L('Отит', 'Otitis (ear infection)', 'Mittelohrentzündung'), options: coldFreqAdult },
+      { id: 'otitis_since', kind: 'single', label: L('Хронический — как давно?', 'Chronic — since when?', 'Chronisch — seit wann?'), options: since, showIf: { id: 'otitis', in: ['chronic'] } },
+      { id: 'sinusitis', kind: 'single', compact: true, label: L('Гайморит', 'Sinusitis', 'Nebenhöhlenentzündung'), options: coldFreqAdult },
+      { id: 'sinusitis_since', kind: 'single', label: L('Хронический — как давно?', 'Chronic — since when?', 'Chronisch — seit wann?'), options: since, showIf: { id: 'sinusitis', in: ['chronic'] } },
+      { id: 'bronchitis', kind: 'single', compact: true, label: L('Бронхит', 'Bronchitis', 'Bronchitis'), options: coldFreqAdult },
+      { id: 'bronchitis_since', kind: 'single', label: L('Хронический — как давно?', 'Chronic — since when?', 'Chronisch — seit wann?'), options: since, showIf: { id: 'bronchitis', in: ['chronic'] } },
+      { id: 'tonsillitis', kind: 'single', compact: true, label: L('Ангина', 'Tonsillitis', 'Angina'), options: coldFreqAdult },
+      { id: 'tonsillitis_since', kind: 'single', label: L('Хронический — как давно?', 'Chronic — since when?', 'Chronisch — seit wann?'), options: since, showIf: { id: 'tonsillitis', in: ['chronic'] } },
     ],
   },
   {
@@ -397,9 +429,9 @@ export const womanQuick: QSection[] = [
       { id: 'allergy_solve', kind: 'multi', label: L('Чем решаете вопрос?', 'How do you deal with it?', 'Wie behandeln Sie sie?'), options: allergySolveAdult, showIf: ifYes('allergy') },
       note('allergy_note', 'allergy', L('На что аллергия?', 'Allergic to what?', 'Worauf allergisch?'), L('например, пыльца, кошки, лекарства', 'e.g. pollen, cats, medication', 'z. B. Pollen, Katzen, Medikamente')),
       cond('gallstones', L('Камни в желчном пузыре', 'Gallstones', 'Gallensteine')),
-      { id: 'gallstones_info', kind: 'text', label: L('Количество и размеры', 'Number and size', 'Anzahl und Größe'), placeholder: L('например, 2 камня по 5 мм', 'e.g. 2 stones, 5 mm each', 'z. B. 2 Steine à 5 mm'), showIf: ifYes('gallstones') },
+      { id: 'gallstones_info', kind: 'text', required: true, label: L('Количество и размеры', 'Number and size', 'Anzahl und Größe'), placeholder: L('например, 2 камня по 5 мм', 'e.g. 2 stones, 5 mm each', 'z. B. 2 Steine à 5 mm'), showIf: ifYes('gallstones') },
       cond('kidneystones', L('Камни в почках', 'Kidney stones', 'Nierensteine')),
-      { id: 'kidneystones_info', kind: 'text', label: L('Количество и размеры', 'Number and size', 'Anzahl und Größe'), placeholder: L('например, 1 камень 4 мм в левой почке', 'e.g. 1 stone, 4 mm, left kidney', 'z. B. 1 Stein, 4 mm, linke Niere'), showIf: ifYes('kidneystones') },
+      { id: 'kidneystones_info', kind: 'text', required: true, label: L('Количество и размеры', 'Number and size', 'Anzahl und Größe'), placeholder: L('например, 1 камень 4 мм в левой почке', 'e.g. 1 stone, 4 mm, left kidney', 'z. B. 1 Stein, 4 mm, linke Niere'), showIf: ifYes('kidneystones') },
       cond('surgeries', L('Операции', 'Surgeries', 'Operationen')),
       { id: 'surgeries_info', kind: 'text', label: L('Какие и когда?', 'Which and when?', 'Welche und wann?'), placeholder: L('например, удаление желчного, 2019', 'e.g. gallbladder removal, 2019', 'z. B. Gallenblasenentfernung, 2019'), showIf: ifYes('surgeries') },
     ],
@@ -496,7 +528,6 @@ export const manQuick: QSection[] = [
   },
   {
     ...W('colds'),
-    title: L('Простудные заболевания (как часто за год)', 'Colds and infections (how often a year)', 'Erkältungskrankheiten (wie oft im Jahr)'),
     fields: W('colds').fields.filter((f) => !f.showIf),
   },
   W('joints_spine'),
@@ -558,10 +589,11 @@ export const childQuick: QSection[] = [
     title: L('Частые простудные заболевания (как часто за год)', 'Frequent colds and infections (how often a year)', 'Häufige Erkältungskrankheiten (wie oft im Jahr)'),
     icon: 'thermometer',
     fields: [
-      { id: 'otitis', kind: 'single', label: L('Отит', 'Otitis (ear infection)', 'Mittelohrentzündung'), options: coldFreqChild },
-      { id: 'sinusitis', kind: 'single', label: L('Гайморит', 'Sinusitis', 'Nebenhöhlenentzündung'), options: coldFreqChild },
-      { id: 'bronchitis', kind: 'single', label: L('Бронхит', 'Bronchitis', 'Bronchitis'), options: coldFreqChild },
-      { id: 'tonsillitis', kind: 'single', label: L('Ангина', 'Tonsillitis', 'Angina'), options: coldFreqChild },
+      commonCold(commonColdChild),
+      { id: 'otitis', kind: 'single', compact: true, label: L('Отит', 'Otitis (ear infection)', 'Mittelohrentzündung'), options: coldFreqChild },
+      { id: 'sinusitis', kind: 'single', compact: true, label: L('Гайморит', 'Sinusitis', 'Nebenhöhlenentzündung'), options: coldFreqChild },
+      { id: 'bronchitis', kind: 'single', compact: true, label: L('Бронхит', 'Bronchitis', 'Bronchitis'), options: coldFreqChild },
+      { id: 'tonsillitis', kind: 'single', compact: true, label: L('Ангина', 'Tonsillitis', 'Angina'), options: coldFreqChild },
     ],
   },
   {
