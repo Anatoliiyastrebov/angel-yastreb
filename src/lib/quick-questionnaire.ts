@@ -508,7 +508,7 @@ export const childQuick: QSection[] = [
     icon: 'user',
     fields: [
       { id: 'name', kind: 'text', label: L('Имя ребёнка', "Child's name", 'Name des Kindes'), required: true },
-      num('age', L('Возраст', 'Age', 'Alter'), L('лет', 'yrs', 'J.'), 1, 17),
+      num('age', L('Возраст', 'Age', 'Alter'), L('лет', 'yrs', 'J.'), 1, 12),
       num('height', L('Рост', 'Height', 'Größe'), L('см', 'cm', 'cm'), 50, 200),
       num('weight', L('Вес', 'Weight', 'Gewicht'), L('кг', 'kg', 'kg'), 5, 150),
       { id: 'water', kind: 'single', label: L('Сколько чистой воды в день выпивает?', 'How much plain water does the child drink a day?', 'Wie viel reines Wasser trinkt das Kind täglich?'), options: waterChild },
