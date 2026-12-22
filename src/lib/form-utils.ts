@@ -913,333 +913,46 @@ const getCurrentLanguage = (): Language => {
   return 'ru'; // default
 };
 
-// Send to Telegram
-// SECURITY NOTE: In production, use environment variables or a server-side proxy
-// Do not expose BOT_TOKEN in client-side code in production!
-// For development: Set VITE_TELEGRAM_BOT_TOKEN and VITE_TELEGRAM_CHAT_ID in .env file
-export const sendToTelegram = async (markdown: string, files?: File[] | File | null, lang: Language = 'ru'): Promise<{ success: boolean; error?: string; messageId?: number; fileErrors?: string[] }> => {
-  // Try to get from environment variables first (for Vite: VITE_ prefix)
-  const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
-  const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
-
-  // Debug: Log all environment variables (without exposing sensitive data)
-  const allViteEnvKeys = Object.keys(import.meta.env).filter(key => key.startsWith('VITE_'));
-  console.log('Environment check:', {
-    hasToken: !!BOT_TOKEN,
-    hasChatId: !!CHAT_ID,
-    tokenLength: BOT_TOKEN?.length || 0,
-    chatIdLength: CHAT_ID?.length || 0,
-    mode: import.meta.env.MODE,
-    prod: import.meta.env.PROD,
-    dev: import.meta.env.DEV,
-    allEnvKeys: allViteEnvKeys,
-    allEnvValues: allViteEnvKeys.map(key => ({ key, hasValue: !!import.meta.env[key] }))
-  });
-
-  // Validate that tokens are set
-  if (!BOT_TOKEN || !CHAT_ID || BOT_TOKEN.trim() === '' || CHAT_ID.trim() === '') {
-    const errorMsg = `Telegram Bot Token or Chat ID not configured. 
-    
-Please check:
-1. Go to Vercel Dashboard → Project Settings → Environment Variables
-2. Make sure these variables are set:
-   - Key: VITE_TELEGRAM_BOT_TOKEN, Value: your_bot_token
-   - Key: VITE_TELEGRAM_CHAT_ID, Value: your_chat_id
-3. After adding variables, redeploy the project:
-   - Go to Deployments → Click "..." on latest deployment → "Redeploy"
-4. Wait for the build to complete
-
-Current status:
-- VITE_TELEGRAM_BOT_TOKEN: ${BOT_TOKEN ? 'SET' : 'NOT SET'}
-- VITE_TELEGRAM_CHAT_ID: ${CHAT_ID ? 'SET' : 'NOT SET'}
-- All VITE_ variables found: ${allViteEnvKeys.join(', ') || 'NONE'}`;
-    
-    console.error('Environment variables check failed:', {
-      BOT_TOKEN: BOT_TOKEN ? 'SET (hidden)' : 'NOT SET',
-      CHAT_ID: CHAT_ID ? 'SET (hidden)' : 'NOT SET',
-      allViteEnvKeys,
-      mode: import.meta.env.MODE
-    });
-    return { success: false, error: errorMsg };
-  }
-
-  // Log payload for debugging
-  console.log('Sending to Telegram...', { 
-    chatId: CHAT_ID.substring(0, 4) + '...', 
-    textLength: markdown.length,
-    hasToken: !!BOT_TOKEN,
-    hasChatId: !!CHAT_ID
-  });
-
-  // Create AbortController for timeout
+// Send to Telegram through the site's own server function (/api/telegram/send).
+// The bot token and chat id live only on the server and never reach the browser.
+export const sendToTelegram = async (
+  markdown: string,
+  _files?: File[] | File | null,
+  lang: Language = 'ru',
+): Promise<{ success: boolean; error?: string; messageId?: number; fileErrors?: string[] }> => {
+  const msg = (ru: string, en: string, de: string) => (lang === 'ru' ? ru : lang === 'de' ? de : en);
   const controller = new AbortController();
-  let timeoutId: NodeJS.Timeout | null = null;
-
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
   try {
-    timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
-
-    const response = await fetch(
-      `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          chat_id: CHAT_ID,
-          text: markdown,
-          parse_mode: 'HTML',
-        }),
-        signal: controller.signal,
-      }
-    );
-
-    if (timeoutId) clearTimeout(timeoutId);
-
-    const responseData = await response.json();
-
-    // Helper function to extract migrate_to_chat_id from response
-    const extractNewChatId = (data: any): number | null => {
-      // Try different possible locations for migrate_to_chat_id
-      if (data?.parameters?.migrate_to_chat_id) return data.parameters.migrate_to_chat_id;
-      if (data?.migrate_to_chat_id) return data.migrate_to_chat_id;
-      if (data?.error_code === 400 && data?.parameters?.migrate_to_chat_id) return data.parameters.migrate_to_chat_id;
-      return null;
-    };
-
-    // Helper function to create error message for supergroup migration
-    const createSupergroupErrorMessage = (newChatId: number | null, lang: Language): string => {
-      if (newChatId) {
-        return lang === 'ru' 
-          ? `Чат был преобразован в супергруппу. Необходимо обновить Chat ID на новый: ${newChatId}. Обновите переменную окружения VITE_TELEGRAM_CHAT_ID и пересоберите проект.`
-          : lang === 'de'
-          ? `Der Chat wurde in eine Supergruppe konvertiert. Sie müssen die Chat-ID auf die neue aktualisieren: ${newChatId}. Aktualisieren Sie die Umgebungsvariable VITE_TELEGRAM_CHAT_ID und stellen Sie das Projekt neu bereit.`
-          : `Chat was upgraded to a supergroup. You need to update Chat ID to the new one: ${newChatId}. Update VITE_TELEGRAM_CHAT_ID environment variable and rebuild the project.`;
-      } else {
-        return lang === 'ru'
-          ? `Чат был преобразован в супергруппу. Необходимо получить новый Chat ID. Добавьте бота в супергруппу и получите новый Chat ID через @userinfobot или @RawDataBot.`
-          : lang === 'de'
-          ? `Der Chat wurde in eine Supergruppe konvertiert. Sie müssen eine neue Chat-ID erhalten. Fügen Sie den Bot zur Supergruppe hinzu und erhalten Sie die neue Chat-ID über @userinfobot oder @RawDataBot.`
-          : `Chat was upgraded to a supergroup. You need to get a new Chat ID. Add the bot to the supergroup and get the new Chat ID via @userinfobot or @RawDataBot.`;
-      }
-    };
-
-    // Check for supergroup migration error in response description
-    const isSupergroupError = responseData.description && 
-      responseData.description.toLowerCase().includes('group chat was upgraded to a supergroup chat');
-
-    if (isSupergroupError) {
-      const lang = getCurrentLanguage();
-      const newChatId = extractNewChatId(responseData);
-      
-      console.error('Chat migrated to supergroup - Full response:', {
-        oldChatId: CHAT_ID,
-        newChatId: newChatId || 'NOT PROVIDED IN RESPONSE',
-        fullResponse: JSON.stringify(responseData, null, 2),
-        instructions: 'Update VITE_TELEGRAM_CHAT_ID environment variable'
-      });
-      
-      return {
-        success: false,
-        error: createSupergroupErrorMessage(newChatId, lang)
-      };
-    }
-
-    if (!response.ok) {
-      const errorMsg = responseData.description || `HTTP ${response.status}`;
-      console.error('Telegram API error:', {
-        status: response.status,
-        statusText: response.statusText,
-        error: responseData,
-        fullResponse: JSON.stringify(responseData, null, 2)
-      });
-      
-      return { 
-        success: false, 
-        error: `Telegram API error: ${errorMsg}` 
-      };
-    }
-
-    if (!responseData.ok) {
-      const errorMsg = responseData.description || 'Unknown Telegram API error';
-      console.error('Telegram API returned error:', {
-        error: responseData,
-        fullResponse: JSON.stringify(responseData, null, 2)
-      });
-      
-      return { 
-        success: false, 
-        error: `Telegram API error: ${errorMsg}` 
-      };
-    }
-
-    console.log('Successfully sent to Telegram');
-    const messageId = responseData.result?.message_id;
-    
-    // If files are provided, send them as documents
-    const filesArray = files ? (Array.isArray(files) ? files : [files]) : [];
-    const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB - Telegram Bot API limit
-    
-    if (filesArray.length > 0) {
-      const caption = lang === 'ru' 
-        ? 'Медицинские документы (анализы крови, УЗИ)' 
-        : lang === 'de'
-        ? 'Medizinische Dokumente (Blutuntersuchungen, Ultraschall)'
-        : 'Medical documents (blood tests, ultrasound)';
-      
-      // Send each file separately
-      const fileErrors: string[] = [];
-      for (const file of filesArray) {
-        try {
-          // Check file size before sending
-          if (file.size > MAX_FILE_SIZE) {
-            const errorMsg = lang === 'ru'
-              ? `Файл "${file.name}" слишком большой (${(file.size / 1024 / 1024).toFixed(2)}MB). Максимальный размер: 50MB`
-              : lang === 'de'
-              ? `Datei "${file.name}" ist zu groß (${(file.size / 1024 / 1024).toFixed(2)}MB). Maximale Größe: 50MB`
-              : `File "${file.name}" is too large (${(file.size / 1024 / 1024).toFixed(2)}MB). Maximum size: 50MB`;
-            fileErrors.push(errorMsg);
-            console.warn(errorMsg);
-            continue;
-          }
-          
-          // Create a sanitized filename to avoid issues with special characters and spaces
-          // Replace spaces and special characters that might cause issues
-          const sanitizeFilename = (filename: string): string => {
-            // Get file extension (everything after the last dot)
-            const lastDot = filename.lastIndexOf('.');
-            const extension = lastDot > 0 ? filename.substring(lastDot) : '';
-            const nameWithoutExt = lastDot > 0 ? filename.substring(0, lastDot) : filename;
-            
-            // Replace spaces with underscores and remove/replace problematic characters
-            // Keep dots in the name but replace other problematic characters
-            let sanitized = nameWithoutExt
-              .replace(/\s+/g, '_')  // Replace spaces with underscores
-              .replace(/:/g, '-')  // Replace colons with dashes (common in timestamps like "11:39:34")
-              .replace(/[<>"/\\|?*]/g, '_')  // Replace problematic characters (but keep dots and dashes)
-              .replace(/_+/g, '_')  // Replace multiple underscores with single
-              .replace(/^_+|_+$/g, '');  // Remove leading/trailing underscores
-            
-            // Ensure filename is not empty
-            if (!sanitized || sanitized.length === 0) {
-              sanitized = 'file';
-            }
-            
-            // Limit filename length (keep it reasonable, leave room for extension)
-            const maxNameLength = 200 - extension.length;
-            if (sanitized.length > maxNameLength) {
-              sanitized = sanitized.substring(0, maxNameLength);
-            }
-            
-            return sanitized + extension;
-          };
-          
-          const sanitizedFilename = sanitizeFilename(file.name);
-          
-          // Create a new File object with sanitized name to ensure compatibility
-          // This preserves the original file content but with a safe filename
-          const fileBlob = file instanceof File ? file : new File([file], sanitizedFilename, { type: file.type || 'application/octet-stream' });
-          
-          // If filename changed, create a new File with the sanitized name
-          let fileToSend: File;
-          if (fileBlob.name !== sanitizedFilename) {
-            fileToSend = new File([fileBlob], sanitizedFilename, {
-              type: fileBlob.type || 'application/octet-stream',
-              lastModified: fileBlob.lastModified || Date.now()
-            });
-          } else {
-            fileToSend = fileBlob;
-          }
-          
-          const formData = new FormData();
-          formData.append('chat_id', CHAT_ID);
-          formData.append('document', fileToSend, sanitizedFilename);
-          formData.append('caption', caption);
-          
-          const fileResponse = await fetch(
-            `https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`,
-            {
-              method: 'POST',
-              body: formData,
-              signal: controller.signal,
-            }
-          );
-          
-          const fileResponseData = await fileResponse.json();
-          
-          if (!fileResponseData.ok) {
-            const errorDescription = fileResponseData.description || 'Unknown error';
-            let errorMsg = '';
-            
-            // Check for file size error
-            if (errorDescription.includes('file is too big') || errorDescription.includes('file too large')) {
-              errorMsg = lang === 'ru'
-                ? `Файл "${file.name}" слишком большой. Максимальный размер: 50MB`
-                : lang === 'de'
-                ? `Datei "${file.name}" ist zu groß. Maximale Größe: 50MB`
-                : `File "${file.name}" is too large. Maximum size: 50MB`;
-            } else {
-              errorMsg = lang === 'ru'
-                ? `Ошибка отправки файла "${file.name}": ${errorDescription}`
-                : lang === 'de'
-                ? `Fehler beim Senden der Datei "${file.name}": ${errorDescription}`
-                : `Error sending file "${file.name}": ${errorDescription}`;
-            }
-            
-            fileErrors.push(errorMsg);
-            console.warn('Failed to send file to Telegram:', fileResponseData);
-          } else {
-            console.log('Successfully sent file to Telegram:', file.name);
-          }
-        } catch (fileError: any) {
-          const errorMsg = lang === 'ru'
-            ? `Ошибка при отправке файла "${file.name}": ${fileError.message || 'Network error'}`
-            : lang === 'de'
-            ? `Fehler beim Senden der Datei "${file.name}": ${fileError.message || 'Netzwerkfehler'}`
-            : `Error sending file "${file.name}": ${fileError.message || 'Network error'}`;
-          fileErrors.push(errorMsg);
-          console.warn('Error sending file to Telegram:', fileError);
-        }
-      }
-      
-      // If there were file errors, add them to the return value
-      if (fileErrors.length > 0) {
-        // Store errors but don't fail the whole request
-        console.warn('Some files failed to send:', fileErrors);
-        // Return success but with file errors info
-        return { 
-          success: true, 
-          messageId,
-          fileErrors: fileErrors.length > 0 ? fileErrors : undefined
-        };
-      }
-    }
-    
-    return { success: true, messageId };
-  } catch (error: any) {
-    if (timeoutId) clearTimeout(timeoutId);
-    
-    let errorMessage = 'Unknown error occurred';
-    
-    if (error.name === 'AbortError') {
-      errorMessage = 'Request timeout. Please check your internet connection and try again.';
-    } else if (error instanceof TypeError && error.message.includes('fetch')) {
-      errorMessage = 'Network error. Please check your internet connection and try again.';
-    } else if (error.message) {
-      errorMessage = error.message;
-    }
-    
-    console.error('Error sending to Telegram:', {
-      error,
-      message: errorMessage,
-      name: error?.name,
-      stack: error?.stack
+    const response = await fetch('/api/telegram/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: markdown }),
+      signal: controller.signal,
     });
-    
-    return { 
-      success: false, 
-      error: errorMessage 
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && data?.ok) {
+      return { success: true, messageId: data.messageId };
+    }
+    const code = data?.error;
+    const error =
+      response.status === 429
+        ? msg('Слишком много отправок подряд. Попробуйте через несколько минут.', 'Too many submissions. Please try again in a few minutes.', 'Zu viele Sendungen. Bitte versuchen Sie es in einigen Minuten erneut.')
+        : code === 'not_configured'
+          ? msg('Отправка временно недоступна. Пожалуйста, попробуйте позже.', 'Submission is temporarily unavailable. Please try again later.', 'Der Versand ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.')
+          : msg('Не удалось отправить анкету. Попробуйте ещё раз.', 'Could not send the questionnaire. Please try again.', 'Der Fragebogen konnte nicht gesendet werden. Bitte versuchen Sie es erneut.');
+    console.error('Questionnaire send failed:', response.status, code);
+    return { success: false, error };
+  } catch (error: any) {
+    console.error('Questionnaire send failed:', error?.name);
+    return {
+      success: false,
+      error: error?.name === 'AbortError'
+        ? msg('Сервер долго не отвечает. Проверьте интернет и попробуйте ещё раз.', 'The server is taking too long. Check your connection and try again.', 'Der Server antwortet nicht. Bitte prüfen Sie die Verbindung und versuchen Sie es erneut.')
+        : msg('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.', 'No connection to the server. Check your connection and try again.', 'Keine Verbindung zum Server. Bitte prüfen Sie die Verbindung und versuchen Sie es erneut.'),
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 };
 
@@ -1515,33 +1228,6 @@ export const deleteSubmittedQuestionnaire = async (id: string): Promise<{ succes
     }
     
     const questionnaire: SubmittedQuestionnaire = JSON.parse(data);
-    
-    // Delete from Telegram if message_id exists
-    if (questionnaire.telegramMessageId) {
-      const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
-      const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
-      
-      if (BOT_TOKEN && CHAT_ID) {
-        try {
-          await fetch(
-            `https://api.telegram.org/bot${BOT_TOKEN}/deleteMessage`,
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                chat_id: CHAT_ID,
-                message_id: questionnaire.telegramMessageId,
-              }),
-            }
-          );
-        } catch (err) {
-          console.error('Error deleting message from Telegram:', err);
-          // Continue with local deletion even if Telegram deletion fails
-        }
-      }
-    }
     
     // Delete from localStorage
     localStorage.removeItem(key);

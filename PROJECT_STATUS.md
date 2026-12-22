@@ -47,8 +47,8 @@
   - `SUPABASE_URL`
   - `SUPABASE_SERVICE_ROLE_KEY`
   - `ENCRYPTION_KEY` (сгенерировать)
-  - `VITE_TELEGRAM_BOT_TOKEN`
-  - `VITE_TELEGRAM_CHAT_ID`
+  - `TELEGRAM_BOT_TOKEN`
+  - `TELEGRAM_CHAT_ID`
 - [ ] Пересобрать проект после добавления переменных
 
 ### 3. Опционально (для улучшения)

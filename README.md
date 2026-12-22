@@ -43,8 +43,8 @@ npm install
 Для локальной разработки создайте файл `.env` в корне проекта:
 
 ```env
-VITE_TELEGRAM_BOT_TOKEN=your_bot_token_here
-VITE_TELEGRAM_CHAT_ID=your_chat_id_here
+TELEGRAM_BOT_TOKEN=your_bot_token_here
+TELEGRAM_CHAT_ID=your_chat_id_here
 ```
 
 **Важно:** 
@@ -99,8 +99,8 @@ npm run build
 2. **Настройка переменных окружения:**
    - После первого деплоя, перейдите в **Project Settings** → **Environment Variables**
    - Добавьте переменные (см. подробный список в `DEPLOYMENT_CHECKLIST.md`):
-     - **VITE_TELEGRAM_BOT_TOKEN** - токен Telegram бота
-     - **VITE_TELEGRAM_CHAT_ID** - ID чата для отправки анкет
+     - **TELEGRAM_BOT_TOKEN** - токен Telegram бота
+     - **TELEGRAM_CHAT_ID** - ID чата для отправки анкет
      - **SUPABASE_URL** - URL проекта Supabase
      - **SUPABASE_SERVICE_ROLE_KEY** - service_role key из Supabase
      - **ENCRYPTION_KEY** - ключ шифрования (32 байта hex)

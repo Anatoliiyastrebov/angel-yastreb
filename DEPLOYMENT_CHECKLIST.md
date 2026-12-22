@@ -42,11 +42,11 @@
    - Окружения: Production, Preview, Development
    - ⚠️ Критически важный ключ! Без него невозможно расшифровать данные!
 
-4. **VITE_TELEGRAM_BOT_TOKEN**
+4. **TELEGRAM_BOT_TOKEN**
    - Значение: токен вашего Telegram бота
    - Окружения: Production, Preview, Development
 
-5. **VITE_TELEGRAM_CHAT_ID**
+5. **TELEGRAM_CHAT_ID**
    - Значение: ID чата для отправки анкет
    - Окружения: Production, Preview, Development
 
@@ -129,7 +129,7 @@
 
 **Для Telegram:**
 ```typescript
-const BOT_TOKEN = process.env.VITE_TELEGRAM_BOT_TOKEN;
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 if (BOT_TOKEN && contactType === 'telegram') {
   await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method: 'POST',

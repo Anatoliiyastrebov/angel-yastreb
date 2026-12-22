@@ -58,13 +58,6 @@ const Anketa: React.FC = () => {
   const title = getQuestionnaireTitle(type, language);
   const quickSchema = useMemo(() => getQuickSchema(type), [type]);
 
-  // Check if environment variables are configured
-  const isEnvConfigured = useMemo(() => {
-    const BOT_TOKEN = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
-    const CHAT_ID = import.meta.env.VITE_TELEGRAM_CHAT_ID;
-    return !!(BOT_TOKEN && CHAT_ID && BOT_TOKEN.trim() !== '' && CHAT_ID.trim() !== '');
-  }, []);
-
   const [formData, setFormData] = useState<FormData>({});
   const [additionalData, setAdditionalData] = useState<FormAdditionalData>({});
   const [contactData, setContactData] = useState<ContactData>({
@@ -510,15 +503,6 @@ const Anketa: React.FC = () => {
           ? 'Bitte bestätigen Sie die Einwilligung zur Datenverarbeitung'
           : 'Please confirm consent to personal data processing';
     }
-    if (!isEnvConfigured) {
-      validationErrors['contact_method'] = validationErrors['contact_method']
-        || (language === 'ru'
-          ? 'Отправка временно недоступна: не настроены переменные окружения.'
-          : language === 'de'
-            ? 'Versand ist vorübergehend nicht verfügbar: Umgebungsvariablen sind nicht konfiguriert.'
-            : 'Submission is temporarily unavailable: environment variables are not configured.');
-    }
-
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
       toast.error(t('required'));
@@ -641,25 +625,6 @@ const Anketa: React.FC = () => {
             : title}
         </h1>
 
-        {!isEnvConfigured && (
-          <Alert variant="destructive" className="mb-6">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>
-              {language === 'ru' 
-                ? 'Переменные окружения не настроены' 
-                : language === 'de' 
-                ? 'Umgebungsvariablen nicht konfiguriert'
-                : 'Environment variables not configured'}
-            </AlertTitle>
-            <AlertDescription>
-              {language === 'ru' 
-                ? 'Telegram Bot Token или Chat ID не настроены. Пожалуйста, настройте переменные окружения VITE_TELEGRAM_BOT_TOKEN и VITE_TELEGRAM_CHAT_ID в Vercel и пересоберите проект.'
-                : language === 'de'
-                ? 'Telegram Bot Token oder Chat ID nicht konfiguriert. Bitte setzen Sie die Umgebungsvariablen VITE_TELEGRAM_BOT_TOKEN und VITE_TELEGRAM_CHAT_ID in Vercel und stellen Sie das Projekt neu bereit.'
-                : 'Telegram Bot Token or Chat ID not configured. Please set VITE_TELEGRAM_BOT_TOKEN and VITE_TELEGRAM_CHAT_ID environment variables in Vercel and redeploy the project.'}
-            </AlertDescription>
-          </Alert>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {quickSchema ? (

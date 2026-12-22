@@ -126,7 +126,7 @@ const result = await getQuestionnaires();
 **Пример для Telegram:**
 ```typescript
 // В api/auth/send-otp.ts после сохранения OTP
-const BOT_TOKEN = process.env.VITE_TELEGRAM_BOT_TOKEN;
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 if (BOT_TOKEN && contactType === 'telegram') {
   await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method: 'POST',
